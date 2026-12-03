@@ -780,7 +780,7 @@ document.getElementById("adm-pin-change").addEventListener("click", () => { clos
 document.getElementById("adm-hide-gear").addEventListener("click", async () => {
   if (sb) await sb.auth.signOut();
   ls.del(OWNER_KEY); document.documentElement.classList.remove("es-duenio"); pinOk = false; closeAdmin();
-  toast("Sesión cerrada. Para volver a entrar, usá tu link terminado en #admin");
+  toast("Sesión cerrada. Para volver a entrar, tocá 5 veces seguidas el logo de arriba");
 });
 function closeAdmin() { admBack.hidden = true; adm.classList.remove("open"); adm.setAttribute("aria-hidden", "true"); if (location.hash === "#admin") history.replaceState(null, "", location.pathname + location.search); }
 document.getElementById("open-admin-top").addEventListener("click", openAdmin);
@@ -946,6 +946,23 @@ async function boot() {
 }
 setCatalog(DEFAULT_CATS);
 boot();
+
+// ---- 5 toques seguidos al logo de arriba: abre el panel (pide usuario y contraseña) ----
+(function(){
+  const logo = document.querySelector("header .brand") || document.querySelector(".brand");
+  if (!logo) return;
+  let toques = 0, t0 = 0;
+  logo.addEventListener("click", (e) => {
+    const ahora = Date.now();
+    if (ahora - t0 > 2500) toques = 0;
+    t0 = ahora; toques++;
+    if (toques >= 5) {
+      e.preventDefault();
+      toques = 0;
+      markOwner(); openAdmin();
+    }
+  });
+})();
 
 // ---------- Animaciones (GSAP) ----------
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
